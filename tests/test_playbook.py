@@ -40,21 +40,16 @@ def test_fill_template_replaces_placeholders():
     assert "2026-10-27" in rendered
 
 
-def test_unknown_template_raises_key_error():
-    with pytest.raises(KeyError):
-        main(["playbook.py", "unknown-template"])
+def test_unknown_template_is_usage_error(capsys):
+    assert main(["playbook.py", "unknown-template"]) == 2
+    assert "unknown template" in capsys.readouterr().err
 
 
-def test_missing_template_value_raises_value_error():
-    with pytest.raises(ValueError, match="Missing value for placeholder"):
-        main(
-            [
-                "playbook.py",
-                "follow-up",
-                "client=Acme Media",
-                "task=edited property photos",
-            ]
-        )
+def test_missing_template_value_is_usage_error(capsys):
+    assert main(["playbook.py", "follow-up", "client=Acme Media",
+                 "task=edited property photos"]) == 2
+    assert "Missing value for placeholder" in capsys.readouterr().err
+    assert main(["playbook.py", "follow-up", "boguspair"]) == 2
 
 
 from playbook import score
@@ -90,3 +85,12 @@ def test_main_fill_prints_prompt_and_score(capsys):
     out = capsys.readouterr().out
     assert "check total=42 invoice" in out
     assert "'score': '4/4'" in out
+
+
+def test_web_missing_fields_is_400_not_500():
+    import app as web
+    client = web.app.test_client()
+    assert client.post("/", data={"template": "follow-up", "client": "Acme"}).status_code == 400
+    assert client.post("/", data={"template": "nope"}).status_code == 400
+    ok = client.post("/", data={"template": "triage-summary", "task": "invoice overdue"})
+    assert ok.status_code == 200

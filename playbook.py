@@ -22,6 +22,7 @@ def load_templates(path="prompts.json"):
 
 
 def fill(template, values):
+    values = {k: v for k, v in values.items() if str(v).strip()}
     try:
         return template["body"].format(**values)
     except KeyError as missing:
@@ -48,14 +49,32 @@ def score(prompt):
 
 
 def main(argv):
-    templates = {t["id"]: t for t in load_templates()}
+    try:
+        templates = {t["id"]: t for t in load_templates()}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"Error: could not load prompts.json: {exc}", file=sys.stderr)
+        return 1
     if len(argv) < 2 or argv[1] == "list":
         for template in templates.values():
             print(f"{template['id']}: {template['purpose']}")
         return 0
+    if argv[1] not in templates:
+        print(f"Error: unknown template {argv[1]!r}. "
+              f"Available: {', '.join(sorted(templates))}", file=sys.stderr)
+        return 2
     template = templates[argv[1]]
-    values = dict(pair.split("=", 1) for pair in argv[2:])
-    filled = fill(template, values)
+    values = {}
+    for pair in argv[2:]:
+        if "=" not in pair:
+            print(f"Error: expected name=value, got {pair!r}", file=sys.stderr)
+            return 2
+        key, value = pair.split("=", 1)
+        values[key] = value
+    try:
+        filled = fill(template, values)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     print(filled)
     print()
     print(score(filled))

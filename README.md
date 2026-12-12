@@ -56,9 +56,19 @@ You are an operations coordinator. Write a short, polite follow-up email to Acme
 - `playbook.py` — template filling and checklist scoring (no framework dependency)
 - `prompts.json` — the 4 prompt templates
 - `app.py` — Flask UI using the same logic
-- `requirements.txt` — Flask
+- `requirements.txt` — Flask, plus pytest for the tests (pinned)
 
 ## Try your own template
 
 Add an entry to `prompts.json` with an `id`, a `purpose`, and a `body`
 using `{placeholders}`. Then run it with `python playbook.py <id> name=value ...`.
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

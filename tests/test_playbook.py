@@ -55,3 +55,38 @@ def test_missing_template_value_raises_value_error():
                 "task=edited property photos",
             ]
         )
+
+
+from playbook import score
+
+
+def test_score_full_marks_for_complete_prompt():
+    result = score(
+        "You are an operations coordinator. Write a short follow-up email "
+        "to Acme Media about the overdue delivery, mention the due date, "
+        "and reply as a bullet list."
+    )
+    assert result["score"] == "4/4"
+    assert all(result["checks"].values())
+    assert result["tips"] == []
+
+
+def test_score_flags_missing_role_and_format_and_excess_length():
+    weak = score("hello there")
+    assert weak["checks"]["role"] is False
+    assert weak["checks"]["output_format"] is False
+    assert any("role" in tip for tip in weak["tips"])
+    long_prompt = "You are a coordinator. Write an email. " + "x" * 1300
+    assert any("very long" in tip for tip in score(long_prompt)["tips"])
+
+
+def test_main_fill_prints_prompt_and_score(capsys):
+    # A value may itself contain "=", e.g. a task note with an equation.
+    exit_code = main([
+        "playbook.py", "follow-up", "client=Acme Media",
+        "task=check total=42 invoice", "due_date=2026-10-27",
+    ])
+    assert exit_code == 0
+    out = capsys.readouterr().out
+    assert "check total=42 invoice" in out
+    assert "'score': '4/4'" in out

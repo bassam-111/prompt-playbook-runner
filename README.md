@@ -27,7 +27,7 @@ pip install -r requirements.txt
 python playbook.py list
 
 # Fill one template
-python playbook.py follow-up client="Acme Media" task="edited property photos" due_date="2026-10-27"
+python playbook.py follow-up client="Acme Media" task="edited property photos" due_date="2027-01-19"
 
 # Web UI
 python app.py
@@ -45,8 +45,8 @@ meeting-recap: Meeting recap with owners and deadlines
 ```
 
 ```bash
-$ python playbook.py follow-up client="Acme Media" task="edited property photos" due_date="2026-10-27"
-You are an operations coordinator. Write a short, polite follow-up email to Acme Media about edited property photos. Mention it was due on 2026-10-27, ask for an updated timeline, and offer help if anything is blocked. Reply as a short email with a subject line.
+$ python playbook.py follow-up client="Acme Media" task="edited property photos" due_date="2027-01-19"
+You are an operations coordinator. Write a short, polite follow-up email to Acme Media about edited property photos. Mention it was due on 2027-01-19, ask for an updated timeline, and offer help if anything is blocked. Reply as a short email with a subject line.
 
 {'score': '4/4', 'checks': {'role': True, 'task': True, 'context': True, 'output_format': True}, 'tips': []}
 ```
